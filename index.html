@@ -49,8 +49,8 @@ h4 { font-size: 13px; margin: 18px 0 8px; text-transform: uppercase; letter-spac
 [hidden] { display: none !important; }
 
 /* ---------- shell ---------- */
-#app { display: flex; height: 100vh; }
-.sidebar { width: 210px; flex: none; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+#app { display: flex; min-height: 100vh; }            /* the page itself is the only scroller (no scroll area inside a scroll area) */
+.sidebar { width: 210px; flex: none; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: sticky; top: 0; align-self: flex-start; height: 100vh; height: 100dvh; overflow-y: auto; }
 .brand { display: flex; align-items: center; gap: 10px; padding: 18px 18px 14px; font-weight: 650; }
 .brand-mark { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, var(--accent) 0 55%, var(--ok) 55% 100%); }
 .nav { display: flex; flex-direction: column; padding: 6px 10px; gap: 2px; }
@@ -59,7 +59,7 @@ h4 { font-size: 13px; margin: 18px 0 8px; text-transform: uppercase; letter-spac
 .nav-item.active { background: var(--accent-weak); color: var(--accent); }
 .nav-icon { width: 18px; text-align: center; opacity: .8; }
 .side-foot { margin-top: auto; padding: 14px 18px; border-top: 1px solid var(--border); word-break: break-word; }
-.main { flex: 1; min-width: 0; overflow: auto; }
+.main { flex: 1; min-width: 0; }
 .topbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 10px; padding: 10px 24px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
 .proj-select { min-width: 260px; font-weight: 500; }
 #view { padding: 20px 24px 60px; max-width: 1600px; }
@@ -513,7 +513,7 @@ textarea { font: inherit; }
   input, select, textarea { font-size: 16px; }          /* stops iOS from zooming in on focus */
   #app { display: block; height: auto; }
   .main { overflow: visible; padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
-  .sidebar { position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; width: auto; height: calc(58px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); flex-direction: row; border-right: 0; border-top: 1px solid var(--border); }
+  .sidebar { position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; top: auto; overflow: visible; align-self: auto; width: auto; height: calc(58px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); flex-direction: row; border-right: 0; border-top: 1px solid var(--border); }
   .brand, .side-foot { display: none; }
   .nav { flex-direction: row; flex: 1; padding: 0; gap: 0; justify-content: space-around; }
   .nav-item { flex: 1; flex-direction: column; gap: 1px; padding: 7px 0 5px; border-radius: 0; font-size: 10.5px; min-width: 0; text-align: center; }
@@ -764,7 +764,7 @@ textarea { font: inherit; }
 .pl-palette { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 6px; }
 .pl-hint { color: var(--muted); min-height: 22px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
 .pl-wrap { position: relative; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
-.pl-svg { width: 100%; aspect-ratio: 16 / 9; max-height: 62vh; height: auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none; cursor: default; outline: none; }
+.pl-svg { width: 100%; aspect-ratio: 3 / 2; max-height: 70vh; height: auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none; cursor: default; outline: none; }
 .pl-svg:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
 .pl-grid line { stroke: var(--border); vector-effect: non-scaling-stroke; stroke-width: 1px; }
 .pl-room-r { fill: color-mix(in srgb, var(--surface-2) 70%, var(--surface)); stroke: var(--text); cursor: move; }
@@ -793,7 +793,7 @@ textarea { font: inherit; }
 @media (max-width: 720px) {
   .pl-palette { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
   .pl-palette .ly-chip { flex: none; }
-  .pl-svg { aspect-ratio: 4 / 3; }
+  .pl-svg { aspect-ratio: 1 / 1; max-height: 75vh; }
 }
 
 /* ---------- Advanced: Structure ---------- */
@@ -1171,6 +1171,29 @@ textarea { font: inherit; }
 .exp-flags { display: inline-flex; gap: 2px; }
 .exp-flag { min-width: 0; font-weight: 600; font-size: 10px; padding: 3px 4px; text-decoration: line-through; }
 .exp-flag.on { text-decoration: none; }
+
+/* tick box that completes a task in one click */
+.done-check { width: 18px; height: 18px; margin: 0; vertical-align: middle; cursor: pointer; accent-color: var(--ok); flex: none; }
+.line-list li > .done-check { margin-top: 2px; }
+.rec-head .done-check { width: 22px; height: 22px; }
+.sv-photo-wrap { position: relative; }
+
+/* plan editor: full screen (button ⛶ in the drawing) */
+html.pl-noscroll, html.pl-noscroll body { overflow: hidden; }
+.pl.pl-full { position: fixed; inset: 0; z-index: 300; background: var(--bg); display: flex; flex-direction: column; padding: calc(8px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom)); overflow-y: auto; }
+.pl.pl-full .pl-wrap { flex: 1 0 55vh; display: flex; }
+.pl.pl-full .pl-svg { aspect-ratio: auto; height: auto; flex: 1; max-height: none; min-height: 55vh; }
+.pl.pl-full .pl-list { max-height: 30vh; overflow: auto; }
+.pl-gap.fixed { stroke: var(--text); stroke-dasharray: none; }
+
+/* illustration question (type image) */
+.sv-image { margin: 0; max-width: 900px; }
+.sv-image-btn { display: block; width: 100%; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; cursor: zoom-in; overflow: hidden; }
+.sv-image img { display: block; width: 100%; height: auto; }
+.sv-image figcaption { margin-top: 4px; }
+.sv-image-dlg .dlg-body { max-height: 85vh; padding: 8px; background: #fff; }
+.sv-image-big { display: block; width: 100%; min-width: 760px; height: auto; }
+@media (min-width: 900px) { .sv-image-big { min-width: 0; } }
 
 </style>
 </head>
@@ -3228,6 +3251,13 @@ PM.i18n.add('nl', {
     'F; G; H; mark=<label> — a position on the top view of the section drawing': 'F; G; H; mark=<naam> — een positie op het bovenaanzicht van de hoofdstuktekening'
   });
   PM.i18n.add('nl', { 'demo – not saved': 'demo – niet opgeslagen' });
+  PM.i18n.add('nl', {
+    'Task done: ': 'Taak voltooid: ', 'Task reopened.': 'Taak weer open.', 'Mark as done': 'Markeren als voltooid', 'Done — click to reopen': 'Voltooid — klik om te heropenen',
+    'Illustration (picture)': 'Illustratie (afbeelding)', 'Illustration': 'Illustratie',
+    'src=<name> of a ```svg <name> block at the end of the form file, or src=img/file.png (in settings/forms/img/); with when= you show the drawing that fits the answers': 'src=<naam> van een ```svg <naam>-blok onderaan het formulierbestand, of src=img/bestand.png (in settings/forms/img/); met when= toon je de tekening die bij de antwoorden past'
+  });
+  PM.i18n.add('nl', { 'Import filled-in form…': 'Ingevuld formulier importeren…', 'Choose a project first (top of the screen).': 'Kies eerst een project (bovenaan het scherm).',
+    'no form found': 'geen formulier gevonden', 'unknown form': 'onbekend formulier' });
 })();
 
   </script>
@@ -6190,17 +6220,18 @@ PM.ui = (function () {
       const sortSel = h('select', { 'aria-label': 'Sort by', class: 'sort-select', onchange: e => { const [k, d] = e.target.value.split('|'); st.sort = k || null; st.dir = +d || 1; rerender(); } },
         h('option', { value: '' }, 'Sort: file order'),
         cols.filter(c => c.key !== 'project').map(c => [h('option', { value: c.key + '|1', selected: st.sort === c.key && st.dir > 0 || null }, 'Sort: ' + c.label + ' ↑'), h('option', { value: c.key + '|-1', selected: st.sort === c.key && st.dir < 0 || null }, 'Sort: ' + c.label + ' ↓')]));
-      const titleCol = cols.find(c => c.field && c.field.type === 'string' && c.field.required) || cols.find(c => c.field && c.field.type === 'date');
+      const titleCol = cols.find(c => c.key === 'title') || cols.find(c => c.field && c.field.type === 'string' && c.field.required) || cols.find(c => c.field && c.field.type === 'date');
       const list = h('div', { class: 'cards' }, shown.map(r => {
         const proj = opts.showProject ? PM.store.project(r.project) : null;
         return h('div', { class: 'rec-card', 'data-key': r._key },
           h('div', { class: 'rec-head' },
+            cols.filter(c => c.cardHead).map(c => cellContent(c, r)),
             h('span', { class: 'cell-id' }, r.id),
             proj ? h('a', { class: 'small', href: '#/' + (PM.app.route.module) + '?project=' + r.project }, PM.pname(proj)) : null,
             h('span', { class: 'spacer' }),
             opts.readonly ? null : delBtn(r)),
           titleCol ? h('div', { class: 'rec-title' }, cellContent(titleCol, r)) : null,
-          h('div', { class: 'rec-grid' }, cols.filter(c => c !== titleCol && c.key !== 'project' && !(c.field && c.field.type === 'id')).map(c =>
+          h('div', { class: 'rec-grid' }, cols.filter(c => c !== titleCol && !c.cardHead && c.key !== 'project' && !(c.field && c.field.type === 'id')).map(c =>
             h('label', { class: 'rec-field' + (c.field && c.field.type === 'text' ? ' wide' : '') + (c.field ? '' : ' calc') }, h('span', null, c.label), cellContent(c, r)))));
       }));
       if (!shown.length) list.appendChild(h('p', { class: 'empty' }, opts.emptyText || 'Nothing here yet.'));
@@ -6340,7 +6371,22 @@ PM.ui = (function () {
     return h('div', { class: 'empty-state' }, h('p', null, text), action || null);
   }
 
-  return { isNarrow, input, displayValue, refOptions, dataTable, form, dialog, toast, stat, meter, bars, section, reportTable, empty, pendingFocus: null, tableState };
+  /* a tick box that completes a task in one click (unticking puts it back to "todo") */
+  function doneCheck(coll, rec, after) {
+    const done = rec.status === 'done';
+    const cb = h('input', { type: 'checkbox', class: 'done-check', checked: done || null, 'data-task': rec.id,
+      title: done ? 'Done — click to reopen' : 'Mark as done', 'aria-label': (done ? 'Reopen: ' : 'Mark as done: ') + (rec.title || rec.id) });
+    cb.addEventListener('click', e => e.stopPropagation());
+    cb.addEventListener('change', () => {
+      const fresh = PM.store.find(coll, rec.id, rec.project) || rec;
+      PM.store.update(coll, fresh._key, { status: cb.checked ? 'done' : 'todo' });
+      toast(cb.checked ? PM.i18n.t('Task done: ') + (rec.title || rec.id) : PM.i18n.t('Task reopened.'), 'ok');
+      if (after) after(cb.checked);
+    });
+    return cb;
+  }
+
+  return { isNarrow, input, displayValue, refOptions, dataTable, form, dialog, toast, stat, meter, bars, section, reportTable, empty, doneCheck, pendingFocus: null, tableState };
 })();
 
   </script>
@@ -6349,7 +6395,7 @@ PM.ui = (function () {
  * Application shell: sidebar, top bar, routing, data-source handling, boot.
  * Routes look like  #/planning?project=P-001
  */
-PM.version = '2026-12-18.1';   // shown at the bottom of the sidebar: tells you which index.html is running
+PM.version = '2026-12-18.4';   // shown at the bottom of the sidebar: tells you which index.html is running
 PM.app = (function () {
   const U = PM.util, h = U.h;
   let route = { module: 'dashboard', params: {} };
@@ -6492,9 +6538,11 @@ PM.app = (function () {
     const c = ctx();
     document.title = mod.title + (c.project ? ' · ' + PM.pname(c.project) : '') + ' — Project Manager';
 
-    // keep scroll + focus across re-renders
-    const main = document.getElementById('main');
-    const scroll = main.scrollTop;
+    // keep scroll + focus across re-renders (the page is the scroller)
+    const scroller = document.scrollingElement || document.documentElement;
+    const routeKey = location.hash.replace(/[&?]tab=[^&]*/, '');
+    const scroll = routeKey === lastRouteKey ? scroller.scrollTop : 0;      // another screen starts at the top
+    lastRouteKey = routeKey;
     const scrollers = Array.from(viewEl.querySelectorAll('[data-keep-scroll]')).map(e => [e.dataset.keepScroll, e.scrollLeft, e.scrollTop]);
     const active = document.activeElement;
     const focusKey = PM.ui.pendingFocus || (active && active.dataset && active.dataset.focus);
@@ -6511,12 +6559,28 @@ PM.app = (function () {
       container.appendChild(h('div', { class: 'error-box' }, h('strong', null, 'This screen failed to render. '), String(e && e.message || e)));
     }
 
-    main.scrollTop = scroll;
+    keepScroll(scroller, scroll);
     scrollers.forEach(([k, l, t]) => { const e = viewEl.querySelector('[data-keep-scroll="' + k + '"]'); if (e) { e.scrollLeft = l; e.scrollTop = t; } });
     if (focusKey) {
       const el = viewEl.querySelector('[data-focus="' + CSS.escape(focusKey) + '"]');
       if (el) { el.focus({ preventScroll: !PM.ui.scrollToFocus }); if (el.select && el.type === 'text') el.select(); }
     }
+  }
+  /* put the page back where it was; content that is still loading (photos, drawings) can make the page
+   * shorter for a moment, so keep trying for a short while until the position can be reached
+   * (stops as soon as you scroll yourself) */
+  let keepTimer = null, lastRouteKey = null;
+  function keepScroll(scroller, y) {
+    if (keepTimer) { clearInterval(keepTimer); keepTimer = null; }
+    scroller.scrollTop = y;
+    if (!y || Math.abs(scroller.scrollTop - y) < 2) return;
+    let tries = 0;
+    const stop = () => { if (keepTimer) clearInterval(keepTimer); keepTimer = null; ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(ev => window.removeEventListener(ev, stop, true)); };
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(ev => window.addEventListener(ev, stop, true));
+    keepTimer = setInterval(() => {
+      scroller.scrollTop = y;
+      if (Math.abs(scroller.scrollTop - y) < 2 || ++tries > 40) stop();
+    }, 50);
   }
   const renderSoon = U.debounce(render, 40);
 
@@ -7230,6 +7294,7 @@ PM.registerModule({
         due.length ? h('ul', { class: 'line-list' }, due.map(x => {
           const who = PM.store.find('people', x.assignee);
           return h('li', null,
+            PM.ui.doneCheck('tasks', x, () => ctx.rerender()),
             h('span', { class: 'pill small st-' + x.status }, x.status),
             h('div', { class: 'grow' }, h('div', null, x.title), h('div', { class: 'muted small' }, x.id + (who ? ' · ' + who.name : ''))),
             h('span', { class: 'small ' + (x.due < today ? 'bad-text' : 'muted') }, U.fmtDate(x.due)));
@@ -7542,7 +7607,7 @@ function commentsSection(p, ctx) {
       taskBox.appendChild(linked.length ? h('ul', { class: 'line-list' }, linked.map(t => {
         const who = PM.store.find('people', t.assignee);
         const sel = PM.ui.input(PM.collection('tasks').fields.find(x => x.key === 'status'), t.status, { onCommit: v => { PM.store.update('tasks', t._key, { status: v }); refresh(); } });
-        return h('li', null, sel,
+        return h('li', null, PM.ui.doneCheck('tasks', t, () => refresh()), sel,
           h('div', { class: 'grow' }, h('div', null, t.title), h('div', { class: 'muted small' }, t.id + (who ? ' · ' + who.name : '') + (t.due ? ' · due ' + U.fmtDate(t.due) : ''))),
           h('button', { class: 'btn ghost small', onclick: () => { PM.store.update('tasks', t._key, { line: '' }); refresh(); } }, 'Unlink'));
       })) : h('p', { class: 'muted small' }, 'No tasks linked yet — this bar is shown in grey.'));
@@ -8804,7 +8869,7 @@ function commentsSection(p, ctx) {
         h('thead', null, h('tr', null, ['Project', 'Task', 'Planning line / phase', 'Start', 'Due', 'Status', 'Est. h'].map((c, i) => h('th', { class: i > 5 ? 'right' : '' }, c)))),
         h('tbody', null, rs.length ? rs.map(r => h('tr', { class: r.due && r.due < today && r.status !== 'done' && r.coll !== 'lines' ? 'overdue' : '' },
           h('td', { class: 'nowrap' }, r.project ? h('span', { class: 'proj-dot', style: { '--pc': r.project.color || '#2f6fed' } }, r.project.id) : h('span', { class: 'muted' }, 'Personal')),
-          h('td', null, h('button', { class: 'link-btn', onclick: () => open(r), title: 'Open ' + r.kind.toLowerCase() }, r.title || r.rec.id), r.coll === 'lines' ? h('span', { class: 'muted small' }, ' (planning line)') : null),
+          h('td', null, r.coll !== 'lines' ? PM.ui.doneCheck(r.coll, r.rec, () => draw()) : null, ' ', h('button', { class: 'link-btn', onclick: () => open(r), title: 'Open ' + r.kind.toLowerCase() }, r.title || r.rec.id), r.coll === 'lines' ? h('span', { class: 'muted small' }, ' (planning line)') : null),
           h('td', { class: 'muted' }, r.line),
           h('td', { class: 'nowrap' }, r.start ? U.fmtDate(r.start) : ''),
           h('td', { class: 'nowrap' }, r.due ? U.fmtDate(r.due) : ''),
@@ -9329,7 +9394,9 @@ function commentsSection(p, ctx) {
         newRecord: ctx.projectId ? () => ({ status: 'todo', assignee: state.person || '' }) : false,
         onAdd: rec => taskDialog(rec, true),
         columns: PM.collection('tasks').fields.map(f => f.key).filter(k => k !== 'title'),
-        extra: [{ key: 'title', label: 'Task', after: 'id', width: 220, value: t => t.title || '', sortVal: t => t.title || '',
+        extra: [{ key: 'done', label: '✓', after: 'id', width: 44, align: 'center', cardHead: true, value: t => t.status === 'done' ? 'done' : '', sortVal: t => t.status === 'done' ? 1 : 0,
+          render: t => PM.ui.doneCheck('tasks', t, () => ctx.rerender()) },
+          { key: 'title', label: 'Task', after: 'id', width: 220, value: t => t.title || '', sortVal: t => t.title || '',
           render: t => h('button', { type: 'button', class: 'link-btn task-open', title: 'Open the task', onclick: () => taskDialog(t) }, t.title || '(no title)', t.description ? h('span', { class: 'task-has-desc', 'aria-hidden': 'true' }, ' ¶') : null) },{ key: 'logged', label: 'Logged h', width: 85, align: 'right', after: 'estimate', value: t => { const v = hoursByTask.get(t.project + '/' + t.id) || 0; return v ? U.fmtNum(v) : ''; }, sortVal: t => hoursByTask.get(t.project + '/' + t.id) || 0 }],
         totals: { estimate: r => U.fmtNum(U.sum(r, t => t.estimate)), logged: r => U.fmtNum(U.sum(r, t => hoursByTask.get(t.project + '/' + t.id) || 0)) }
       }));
@@ -9404,6 +9471,9 @@ function commentsSection(p, ctx) {
  *                                         cols=Naam, Rol, Telefoon, E-mail (stored one row per line, cells split by " | ")
  *   planline options: who=<key> (choosing a line fills in that question with the line's "Who"; still editable)
  *   text options: suggest=<key> (suggestions from the answers of that question, also in repeated sections)
+ *   image                                 an illustration: src=<name> of a ```svg <name> block at the end of the
+ *                                         form file, or src=img/file.png (a file in settings/forms/img/); combine
+ *                                         with when= to show the drawing that fits the answers
  *   info                                  a fixed text: the hint column, shown and printed as a paragraph under
  *                                         the question (its heading; +nolabel leaves the heading out)
  *   Titles of repeated sections may hold {n} and {key}: "Onderwerp {n}: {top_title}"
@@ -9464,7 +9534,7 @@ PM.surveys = (function () {
     if (c.type === 'yesno' && c.na) c.na = true;
     if (c.default === 'today') c.default = 'today';
     if (c.type === 'calc') { c.optional = true; c.decimals = c.decimals != null ? +c.decimals : 1; }
-    if (c.type === 'rtable' || c.type === 'info' || c.type === 'planning') c.optional = true;
+    if (c.type === 'rtable' || c.type === 'info' || c.type === 'planning' || c.type === 'image') c.optional = true;
     if (c.type === 'grid' && !(c.cols && c.cols.length)) c.cols = ['Naam', 'Rol'];
     if (c.type === 'layout' || c.type === 'plan') {
       c.items = String(c.items || '').split(',').map(x => x.trim()).filter(Boolean).map(x => {
@@ -9895,6 +9965,15 @@ PM.surveys = (function () {
   }
   const pumpRows = t => [{ label: lang(t).churn, pct: 0 }, { label: '100%', pct: 100 }, { label: '150%', pct: 150 }];
 
+  /* the picture of a question of type image: an svg block in the form file (src=<name>), or a file in
+   * your data next to the forms (src=img/drawing.png → settings/forms/img/drawing.png) */
+  async function imageUrl(t, f) {
+    const src = String(f.src || '').trim();
+    if (!src) return null;
+    if (t.images && t.images[src]) return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(t.images[src]);
+    if (/\.(png|jpe?g|svg|gif|webp)$/i.test(src) && PM.files && PM.files.url) { try { return await PM.files.url(FORMS_DIR + '/' + src.replace(/^\/+/, '')); } catch (e) { return null; } }
+    return null;
+  }
   /* acceptance check of a pump test: net pressure vs rated at shut-off, 100% and 150% flow */
   function pumpCheck(f, values, t) {
     const ratedQ = U.num(values[resolveKey(f, f.ratedFlow, values)]);
@@ -9921,7 +10000,7 @@ PM.surveys = (function () {
       case 'estimate': return has(values[f.key + '_days']) && has(values[f.key + '_men']);
       case 'pumptest': return [1, 2, 3].every(i => has(values[f.key + '_r' + i + '_discharge']));
       case 'table': return Object.keys(values).some(k => k.startsWith(f.key + '_r') && has(values[k]));
-      case 'calc': case 'rtable': case 'info': case 'planning': return true;
+      case 'calc': case 'rtable': case 'info': case 'planning': case 'image': return true;
       case 'grid': return gridRows(values[f.key]).some(r => r.some(has));
       default: return has(values[f.key]);
     }
@@ -9975,7 +10054,11 @@ PM.surveys = (function () {
   function parseForm(text, source) {
     const fm = PM.md.parseFrontmatter(text);
     const d = fm.data;
-    const parts = fm.body.split(/^(?=## )/m);
+    // illustrations in the form file itself: ```svg <name> … ``` (used by questions of type image, src=<name>)
+    const images = {};
+    const body = fm.body.replace(/^```svg[ \t]+([\w.-]+)[ \t]*\r?\n([\s\S]*?)\r?\n```[ \t]*$/gm, (m0, name, svg) => { images[name] = svg.trim(); return ''; })
+      .replace(/^<!-- illustrations[^\n]*-->\s*$/gim, '');
+    const parts = body.split(/^(?=## )/m);
     const head = /^## /.test(parts[0]) ? '' : parts.shift();
     const sections = parts.map(chunk => {
       const firstLine = chunk.split('\n')[0].replace(/^##\s*/, '').trim();
@@ -10003,7 +10086,7 @@ PM.surveys = (function () {
       description: d.description || '', signatures: d.signatures ? String(d.signatures).split(';').map(x => x.trim()).filter(Boolean) : [],
       retired: /^(yes|true|ja)$/i.test(String(d.retired || '').trim()),
       report: String(d.layout || '').trim() === 'report', hideNA: /^hide$/i.test(String(d.na || '').trim()), header: d.header ? String(d.header).split(';').map(x => x.trim()).filter(Boolean) : [], footer: d.footer || '',
-      diagram: { motor: d.motor || 'MOTOR' }, intro: head.replace(/^\s*#[^\n]*\n?/, '').trim(), sections, source: source || 'data', text
+      diagram: { motor: d.motor || 'MOTOR' }, intro: head.replace(/^\s*#[^\n]*\n?/, '').trim(), sections, images, source: source || 'data', text
     };
   }
   function serializeForm(t) {
@@ -10024,6 +10107,11 @@ PM.surveys = (function () {
       out += PM.md.writeTableDoc({ meta: null, before: '', after: '' }, ['key', 'question', 'type', 'options', 'unit', 'hint'],
         sec.fields.map(f => ({ key: f.key, question: f.label, type: f.type, options: f.opt != null ? f.opt : '', unit: f.unit || '', hint: f.hint || '' })));
     });
+    const imgs = t.images || {};
+    if (Object.keys(imgs).length) {
+      out += '\n<!-- illustrations for questions of type image (src=<name>) -->\n';
+      Object.keys(imgs).forEach(name => { out += '\n```svg ' + name + '\n' + String(imgs[name]).trim() + '\n```\n'; });
+    }
     return out;
   }
 
@@ -10234,7 +10322,7 @@ PM.surveys = (function () {
   }
   const PUMPSET_RATIO = 500 / 1000;                     // width / height incl. letters
 
-  return { isNA, hidesNA, applyRepeatDefaults, register, registerBuiltin, get, list, fieldsOf, expand, isVisible, resolveKey, keysOf, flatFields, compile, isAnswered, visibleFields, progress, deviations, photoCount, photoPath, marksFor, markOf, markFor, pumpCheck, pumpRows,
+  return { isNA, hidesNA, applyRepeatDefaults, register, registerBuiltin, get, list, fieldsOf, expand, isVisible, resolveKey, keysOf, flatFields, compile, isAnswered, visibleFields, progress, deviations, photoCount, photoPath, marksFor, markOf, markFor, imageUrl, codec, pumpCheck, pumpRows,
     drawPumpset, PUMPSET_RATIO, codec, parseForm, serializeForm, saveForm, deleteForm, resetForm, loadFromBackend, lang, PIPE, MARKS, FORMS_DIR,
     footprint,
     /* drawing options for a record: an electric set (answer set_type) shows E-MOTOR */
@@ -10283,16 +10371,19 @@ PM.plan = (function () {
     let p = null;
     try { p = text ? JSON.parse(text) : null; } catch (e) { p = null; }
     p = p && typeof p === 'object' ? p : {};
-    return { rooms: Array.isArray(p.rooms) ? p.rooms : [], items: Array.isArray(p.items) ? p.items : [], route: Array.isArray(p.route) ? p.route : [], opts: p.opts && typeof p.opts === 'object' ? p.opts : {} };
+    const out = { rooms: Array.isArray(p.rooms) ? p.rooms : [], items: Array.isArray(p.items) ? p.items : [], route: Array.isArray(p.route) ? p.route : [], opts: p.opts && typeof p.opts === 'object' ? p.opts : {} };
+    out.items.forEach(i => { if (!i.id) i.id = newId('i'); });
+    out.rooms.forEach(m => { if (!m.id) m.id = newId('r'); });
+    return out;
   }
   function serialize(plan) {
     const r = v => Math.round(v);
     const out = { rooms: plan.rooms.map(m => ({ id: m.id, name: m.name, x: r(m.x), y: r(m.y), w: r(m.w), h: r(m.h) })),
       items: plan.items.map(i => i.wall ? { id: i.id, c: i.c, room: i.room, wall: i.wall, pos: r(i.pos), w: r(i.w), hinge: i.hinge || undefined, open: i.open || undefined, leaves: i.leaves === 2 ? 2 : undefined }
-        : { id: i.id, c: i.c, x: r(i.x), y: r(i.y), w: r(i.w), h: r(i.h), rot: normRot(i.rot) || undefined }),
+        : { id: i.id, c: i.c, x: r(i.x), y: r(i.y), w: r(i.w), h: r(i.h), rot: normRot(i.rot) || undefined, dims: i.dims ? 1 : undefined }),
       route: plan.route.map(pt => [r(pt[0]), r(pt[1])]) };
     const o = plan.opts || {};
-    if (o.dims || o.names) out.opts = { dims: o.dims ? true : undefined, names: o.names ? true : undefined };
+    if (o.dims || o.names || o.nopdf) out.opts = { dims: o.dims ? true : undefined, names: o.names ? true : undefined, nopdf: o.nopdf ? true : undefined };
     if (!out.rooms.length && !out.items.length && !out.route.length) return '';
     return JSON.stringify(out);
   }
@@ -10366,6 +10457,13 @@ PM.plan = (function () {
     return out;
   }
   const roomAt = (plan, x, y) => plan.rooms.find(m => x >= m.x && x <= m.x + m.w && y >= m.y && y <= m.y + m.h) || null;
+  /* dimension lines of an object to the nearest wall across and the nearest wall along (shown when "dims" is on for that object) */
+  function gapLinesOf(i, room) {
+    const [hx, hy] = ext(i), gp = wallGaps(i, room);
+    const v = gp.A <= gp.C ? ['A', i.x, i.y - hy, i.x, room.y, gp.A] : ['C', i.x, i.y + hy, i.x, room.y + room.h, gp.C];
+    const hz = gp.D <= gp.B ? ['D', i.x - hx, i.y, room.x, i.y, gp.D] : ['B', i.x + hx, i.y, room.x + room.w, i.y, gp.B];
+    return [v, hz].filter(l => l[5] >= 1);
+  }
   function routeLength(route) { let s = 0; for (let i = 1; i < route.length; i++) s += Math.hypot(route[i][0] - route[i - 1][0], route[i][1] - route[i - 1][1]); return s; }
   function bbox(plan) {
     let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
@@ -10391,7 +10489,7 @@ PM.plan = (function () {
   }
 
   /* ---------- descriptions (list under the drawing and in the PDF) ---------- */
-  function describe(plan, items, lang) {
+  function describe(plan, items, lang, all) {
     const T = tx(lang);
     const out = [];
     const count = {}, total = {};
@@ -10411,7 +10509,8 @@ PM.plan = (function () {
       } else {
         const room = roomAt(plan, i.x, i.y);
         text = U.fmtNum(i.w) + ' × ' + U.fmtNum(i.h) + ' mm' + (normRot(i.rot) ? ', ' + T.turned + ' ' + normRot(i.rot) + '°' : '');
-        if (room) {
+        if (room && !(i.dims || all)) text += ' · ' + T.inRoom + ' ' + (room.name || T.room);
+        else if (room) {
           const g = wallGaps(i, room);
           text += ' · ' + T.inRoom + ' ' + (room.name || T.room) + ': ' + mmTxt(Math.max(0, g.A)) + ' ' + T.from + ' A, ' + mmTxt(Math.max(0, g.B)) + ' ' + T.from + ' B, ' +
             mmTxt(Math.max(0, g.C)) + ' ' + T.from + ' C, ' + mmTxt(Math.max(0, g.D)) + ' ' + T.from + ' D';
@@ -10447,7 +10546,16 @@ PM.plan = (function () {
     const zoomBtns = h('div', { class: 'pl-zoom' },
       h('button', { type: 'button', class: 'btn ghost small', 'aria-label': 'Zoom in', onclick: () => zoom(0.75) }, '+'),
       h('button', { type: 'button', class: 'btn ghost small', 'aria-label': 'Zoom out', onclick: () => zoom(1.33) }, '−'),
-      h('button', { type: 'button', class: 'btn ghost small', onclick: () => { fit(); draw(); } }, 'Fit'));
+      h('button', { type: 'button', class: 'btn ghost small', onclick: () => { fit(); draw(); } }, 'Fit'),
+      h('button', { type: 'button', class: 'btn ghost small pl-full-btn', 'aria-pressed': 'false', title: o.lang === 'nl' ? 'Volledig scherm' : 'Full screen', onclick: () => toggleFull() }, '⛶'));
+    function toggleFull(force) {
+      const on = force != null ? force : !root.classList.contains('pl-full');
+      root.classList.toggle('pl-full', on);
+      document.documentElement.classList.toggle('pl-noscroll', on);
+      const b = zoomBtns.querySelector('.pl-full-btn'); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '✕' : '⛶';
+      b.title = on ? (o.lang === 'nl' ? 'Volledig scherm sluiten' : 'Close full screen') : (o.lang === 'nl' ? 'Volledig scherm' : 'Full screen');
+      requestAnimationFrame(() => { fit(); draw(); });
+    }
     const wrap = h('div', { class: 'pl-wrap' }, svg, zoomBtns);
 
     function fit() {
@@ -10564,6 +10672,16 @@ PM.plan = (function () {
       });
       roomLabels();
       if (opts().dims) dimLines(u);
+      // objects with "dimensions" on: lines to the nearest walls
+      plan.items.filter(i => !i.wall && i.dims && !(sel && sel.type === 'item' && sel.id === i.id)).forEach(i => {
+        const room = roomAt(plan, i.x, i.y); if (!room) return;
+        gapLinesOf(i, room).forEach(([w, x1, y1, x2, y2, d]) => {
+          svg.appendChild(el('line', { x1, y1, x2, y2, class: 'pl-gap fixed', 'stroke-width': u * 0.15 }));
+          [[x1, y1], [x2, y2]].forEach(([px, py]) => svg.appendChild(el('line', y1 === y2 ? { x1: px, y1: py - u * 0.6, x2: px, y2: py + u * 0.6, class: 'pl-gap fixed', 'stroke-width': u * 0.15 } : { x1: px - u * 0.6, y1: py, x2: px + u * 0.6, y2: py, class: 'pl-gap fixed', 'stroke-width': u * 0.15 })));
+          const t = el('text', { x: (x1 + x2) / 2 + (y1 === y2 ? 0 : u * 0.6), y: (y1 + y2) / 2 + (y1 === y2 ? -u * 0.6 : u * 0.4), 'font-size': u * 1.15, 'text-anchor': y1 === y2 ? 'middle' : 'start', class: 'pl-gap-t' });
+          t.textContent = U.fmtNum(Math.round(d)); svg.appendChild(t);
+        });
+      });
       // the free distances of the selected object, as dimension lines
       if (sel && sel.type === 'item') {
         const i = plan.items.find(x => x.id === sel.id), room = i && !i.wall ? roomAt(plan, i.x, i.y) : null;
@@ -10710,9 +10828,12 @@ PM.plan = (function () {
         const row5 = h('div', { class: 'pl-row' }, h('span', { class: 'small muted' }, (nl ? 'Schuiven ' : 'Nudge ') + step + ' mm'),
           [['←', -step, 0], ['↑', 0, -step], ['↓', 0, step], ['→', step, 0]].map(([t, dx, dy]) => h('button', { type: 'button', class: 'btn small pl-nudge', 'aria-label': (nl ? 'Schuif ' : 'Move ') + t, onclick: () => { i.x += dx; i.y += dy; save(); draw(); drawList(); drawProps(); } }, t)),
           h('span', { class: 'spacer' }), del(() => { plan.items = plan.items.filter(x => x !== i); }), done);
-        props.append(row1, row2, row3, row4, row5);
+        const dimCb = h('input', { type: 'checkbox', checked: i.dims || null, 'data-objdims': '1' });
+        dimCb.addEventListener('change', () => { if (dimCb.checked) i.dims = 1; else delete i.dims; save(); draw(); drawList(); });
+        const row6 = room ? h('div', { class: 'pl-row' }, h('label', { class: 'check small' }, dimCb, ' ' + (nl ? 'Maatvoering van dit object tonen (in de tekening, de lijst en de PDF)' : 'Show the dimensions of this object (drawing, list and PDF)'))) : null;
+        props.append(row1, row2, row3, row4, row6, row5);
       }
-      const d = describe(plan, items, o.lang).find(x => x.ref.type === 'item' && x.ref.id === i.id);
+      const d = describe(plan, items, o.lang, true).find(x => x.ref.type === 'item' && x.ref.id === i.id);
       if (d) props.appendChild(h('div', { class: 'small muted pl-desc' }, d.text));
     }
     function drawList() {
@@ -10726,6 +10847,9 @@ PM.plan = (function () {
     function drawUi() { drawPalette(); drawHint(); draw(); drawProps(); drawList(); drawOpts(); }
     function drawOpts() {
       optBox.innerHTML = '';
+      const pdfCb = h('input', { type: 'checkbox', checked: !opts().nopdf || null, 'data-opt': 'pdf' });
+      pdfCb.addEventListener('change', () => { if (pdfCb.checked) delete opts().nopdf; else opts().nopdf = true; save(); });
+      optBox.appendChild(h('label', { class: 'check' }, pdfCb, ' ' + (nl0 ? 'Plattegrond in de PDF' : 'Plan in the PDF')));
       [['dims', nl0 ? 'Hoofdmaten tonen' : 'Show main dimensions'], ['names', nl0 ? 'Namen in de tekening (i.p.v. nummers)' : 'Names in the drawing (instead of numbers)']].forEach(([k, t]) => {
         const cb = h('input', { type: 'checkbox', checked: opts()[k] || null, 'data-opt': k });
         cb.addEventListener('change', () => { opts()[k] = cb.checked; if (!cb.checked) delete opts()[k]; save(); draw(); });
@@ -10901,7 +11025,7 @@ PM.plan = (function () {
         else plan.items = plan.items.filter(i => i.id !== sel.id);
         sel = null; save(); drawUi(); ev.preventDefault();
       }
-      if (ev.key === 'Escape') { armed = ''; drawingRoute = false; sel = null; drawUi(); }
+      if (ev.key === 'Escape') { if (!armed && !sel && root.classList.contains('pl-full')) { toggleFull(false); return; } armed = ''; drawingRoute = false; sel = null; drawUi(); }
     });
 
     fit();
@@ -10909,7 +11033,7 @@ PM.plan = (function () {
     // refit when the drawing gets its real size (and on rotate), as long as the user has not zoomed or panned
     let userView = false;
     svg.addEventListener('wheel', () => { userView = true; }, { passive: true });
-    zoomBtns.addEventListener('click', ev => { userView = !/Fit/.test(ev.target.textContent); });
+    zoomBtns.addEventListener('click', ev => { userView = !/Fit|⛶|✕/.test(ev.target.textContent); });
     svg.addEventListener('pointermove', () => { if (pinch || (drag && drag.mode === 'pan' && drag.moved)) userView = true; });
     if (window.ResizeObserver) new ResizeObserver(() => { if (!userView && !drag) { fit(); draw(); } }).observe(svg);
     const root = h('div', { class: 'pl' }, palette, hint, optBox, wrap, props, listEl);
@@ -10970,6 +11094,15 @@ PM.plan = (function () {
       pg.text(PM.pdf.fit(inf.label, 28, 5.5, true), X(mid[0]) + l.out[0] * 2.2, Y(mid[1]) + l.out[1] * 2.2 + (horiz ? (l.out[1] > 0 ? 1.6 : -0.3) : 0.8), { size: 5.5, bold: true, color: inf.color, align: horiz ? 'center' : l.out[0] > 0 ? 'left' : 'right' });
     });
     roomLabels();
+    plan.items.filter(i => !i.wall && i.dims).forEach(i => {
+      const room = roomAt(plan, i.x, i.y); if (!room) return;
+      gapLinesOf(i, room).forEach(([w, x1, y1, x2, y2, d]) => {
+        const st = { stroke: '#4b5563', lw: 0.15 }, tk = 0.7;
+        pg.line(X(x1), Y(y1), X(x2), Y(y2), st);
+        if (y1 === y2) { pg.line(X(x1), Y(y1) - tk, X(x1), Y(y1) + tk, st); pg.line(X(x2), Y(y2) - tk, X(x2), Y(y2) + tk, st); pg.text(U.fmtNum(Math.round(d)), (X(x1) + X(x2)) / 2, Y(y1) - 0.7, { size: 5, color: '#1c2230', align: 'center' }); }
+        else { pg.line(X(x1) - tk, Y(y1), X(x1) + tk, Y(y1), st); pg.line(X(x2) - tk, Y(y2), X(x2) + tk, Y(y2), st); pg.text(U.fmtNum(Math.round(d)), X(x1) + 0.8, (Y(y1) + Y(y2)) / 2 + 0.9, { size: 5, color: '#1c2230' }); }
+      });
+    });
     if (o.dims) plan.rooms.forEach(m => {
       const st = { stroke: '#1c2230', lw: 0.2 }, off = 3.2, tk = 0.9;
       const ya = Y(m.y) - off, x1 = X(m.x), x2 = X(m.x + m.w);
@@ -11065,6 +11198,7 @@ PM.surveyPdf = (function () {
       case 'config': { const c = S.configInfo(v[f.key]); return c ? c.cfg.name : (has(v[f.key]) ? String(v[f.key]) : ''); }
       case 'rtable': return '';
       case 'info': return f.hint || '';
+      case 'image': return '';
       case 'planline': { const l = S.planLine('', v[f.key]); return l ? S.planLineText(l) : (has(v[f.key]) ? String(v[f.key]) + ' (removed from the planning)' : ''); }
       case 'planning': return '';
       case 'grid': return S.gridRows(v[f.key]).filter(r => r.some(has)).map(r => r.filter(has).join(' – ')).join('\n');
@@ -11212,7 +11346,7 @@ PM.surveyPdf = (function () {
     async function firstBlock(f) {
       if (!f) return 8;
       if (f.type === 'photos' && R) { const list = v[f.key] || []; const per = list.length === 1 ? 1 : 2, cw = (CW - 8 - 4 * (per - 1)) / per; return 6 + await firstRowH(list, per, cw, per === 1 ? 150 : 95, 1600) + 4; }
-      if (f.type === 'plan') return 105 + 14 + 5;
+      if (f.type === 'plan') return (PM.plan.parse(v[f.key]).opts || {}).nopdf ? 0 : 105 + 14 + 5;
       if (f.type === 'planning') return 7 + 5.2 * 4;
       if (f.type === 'layout') return 125 + 14 + 5;
       if (f.type === 'position') return 44 / S.PUMPSET_RATIO + 4;
@@ -11220,6 +11354,7 @@ PM.surveyPdf = (function () {
       if (f.type === 'rtable' || f.type === 'table') return Math.min(60, 6 + 5.4 * 4);
       if (f.type === 'textarea') return 6 + Math.min(3, lineCount(v[f.key], CW - 8, 9.5)) * 4.6;
       if (f.type === 'check') return 10;
+      if (f.type === 'image') return 6 + 95 + 3;
       if (f.type === 'info') { const hh = (f.hideLabel ? 0 : 5.5) + PM.pdf.wrap(fill(f.hint || ''), CW - (R ? 8 : 0), 9).length * 4.4 + 2; return hh <= 80 ? hh : 20; }
       return 8;
     }
@@ -11501,6 +11636,18 @@ PM.surveyPdf = (function () {
         const nf = fs[fi + 1];
         if (nf && ((nf.type === 'photos' && R) || nf.type === 'plan' || nf.type === 'layout') && !['photos', 'plan', 'layout', 'rtable', 'table', 'pumptest', 'textarea'].includes(f.type)) ensure(12 + await firstBlock(nf));
         if (f.type === 'planning') { drawPlanChart(f); continue; }
+        if (f.type === 'image') {
+          const u = await S.imageUrl(t, f);
+          let im = null; try { im = u ? await PM.pdf.loadImage(u, 1800) : null; } catch (e) { im = null; }
+          if (!im) continue;
+          const gx = R ? 8 : 0, maxW = (CW - gx) * 0.8, maxH = 95;
+          let iw = maxW, ih = iw / im.ratio; if (ih > maxH) { ih = maxH; iw = ih * im.ratio; }
+          ensure((f.hideLabel ? 0 : 6) + ih + 3);
+          if (!f.hideLabel) { pg.text(f.label, M + gx, y + 3, { size: 9.5, bold: true, color: C.text }); y += 6; }
+          pg.image(im, M + gx, y, iw, ih);
+          y += ih + 4;
+          continue;
+        }
         if (f.type === 'info') {
           const infoLines = PM.pdf.wrap(fill(f.hint || ''), CW - (R ? 8 : 0), 9);
           const infoH = (f.hideLabel ? 0 : 5.5) + infoLines.length * 4.4 + 2;
@@ -11589,6 +11736,7 @@ PM.surveyPdf = (function () {
         }
         if (f.type === 'plan') {
           const plan = PM.plan.valueFor(f, v, t.lang);
+          if ((plan.opts || {}).nopdf) continue;                 // switched off in the form ("Plan in the PDF")
           const dh = 105;
           ensure(dh + 14);
           if (!R) { pg.text(f.label, M, y + 3.4, { size: 9, bold: true, color: C.text }); y += 5; }
@@ -11736,6 +11884,40 @@ PM.surveyPdf = (function () {
   try { lastSurveyor = PM.portfolio.local.get('pm.surveyor') || ''; } catch (e) { /* ignore */ }
 
   /* ---------- list ---------- */
+  /* import filled-in forms from a .md file in the same format as surveys.md (one or more "## S-… " blocks
+   * with a key | question | answer table; a file with only the table also works). Each one becomes a new
+   * form in the chosen project, with a new number. Handy for e.g. minutes that were filled in elsewhere. */
+  function importFilled(ctx) {
+    const pid = ctx.projectId;
+    if (!pid) { PM.ui.toast(PM.i18n.t('Choose a project first (top of the screen).'), 'warn'); return; }
+    const inp = h('input', { type: 'file', accept: '.md,.markdown,.txt,text/markdown,text/plain', multiple: true, style: { display: 'none' } });
+    document.body.appendChild(inp);
+    inp.addEventListener('change', async () => {
+      const files = [...inp.files]; inp.remove();
+      const added = [], problems = [];
+      for (const f of files) {
+        let text = await f.text();
+        if (!/^## +S-\d+/m.test(text)) text = text.replace(/^(\s*---[\s\S]*?---\s*)?/, m => m + '\n## S-1 · import\n\n');   // only a table: make it one block
+        let parsed;
+        try { parsed = S.codec.parse(text); } catch (e) { problems.push(f.name + ': ' + e.message); continue; }
+        if (!parsed.records.length) { problems.push(f.name + ': ' + PM.i18n.t('no form found')); continue; }
+        parsed.records.forEach(r => {
+          if (!S.get(r.template)) { problems.push(f.name + ': ' + PM.i18n.t('unknown form') + ' "' + (r.template || '?') + '"'); return; }
+          const values = {};
+          Object.keys(r.values).forEach(k => { if (!Array.isArray(r.values[k])) values[k] = r.values[k]; });   // photos are not imported
+          const rec = PM.store.insert('surveys', { template: r.template, status: r.status === 'complete' ? 'complete' : 'draft', values }, pid);
+          added.push(rec);
+        });
+      }
+      if (problems.length) PM.ui.toast(problems.join(' · '), 'error');
+      if (added.length) {
+        PM.ui.toast(PM.i18n.t('Imported: ') + added.map(r => r.id).join(', '), 'ok');
+        if (added.length === 1) location.hash = '#/surveys?project=' + pid + '&survey=' + added[0].id; else ctx.rerender();
+      }
+    });
+    inp.click();
+  }
+
   function renderList(el, ctx) {
     const all = PM.store.list('surveys', ctx.projectId ? { project: ctx.projectId } : null)
       .sort((a, b) => String((b.values || {}).date || '').localeCompare(String((a.values || {}).date || '')) || b.id.localeCompare(a.id));
@@ -11743,6 +11925,7 @@ PM.surveyPdf = (function () {
       h('div', null, h('h1', null, 'Forms'), h('p', { class: 'muted' }, (ctx.project ? PM.pname(ctx.project) : 'All projects') + ' · ' + all.length + ' form' + (all.length === 1 ? '' : 's'))),
       h('span', { class: 'spacer' }),
       h('a', { class: 'btn ghost', href: '#/settings?tab=forms' }, 'Edit forms'),
+      h('button', { class: 'btn', id: 'sv-import', onclick: () => importFilled(ctx) }, 'Import filled-in form…'),
       h('button', { class: 'btn primary', onclick: () => newDialog(ctx) }, '+ New form')));
 
     if (!all.length) {
@@ -12151,6 +12334,16 @@ PM.surveyPdf = (function () {
           return h('div', null, sel, info);
         }
         case 'planning': return planningField(f, id);
+        case 'image': {
+          const fig = h('figure', { class: 'sv-image' });
+          S.imageUrl(t, f).then(u => {
+            if (u) {
+              const big = () => PM.ui.dialog({ title: f.label, wide: true, className: 'sv-image-dlg', content: h('img', { src: u, alt: f.label, class: 'sv-image-big' }), actions: [{ label: t.lang === 'nl' ? 'Sluiten' : 'Close', primary: true }] });
+              fig.appendChild(h('button', { type: 'button', class: 'sv-image-btn', title: t.lang === 'nl' ? 'Tik om te vergroten' : 'Tap to enlarge', onclick: big }, h('img', { src: u, alt: f.label })));
+              fig.appendChild(h('figcaption', { class: 'small muted' }, t.lang === 'nl' ? 'Tik op de tekening om hem groot te zien.' : 'Tap the drawing to see it large.'));
+            } else fig.appendChild(h('p', { class: 'small muted' }, (t.lang === 'nl' ? 'Illustratie niet gevonden: ' : 'Illustration not found: ') + (f.src || '–'))); });
+          return fig;
+        }
         case 'info': return h('p', { class: 'sv-info' }, S.fillText(f.hint || '', t, v, (ff, vv) => PM.surveyPdf.answer(ff, vv, t)));
         case 'rtable': {
           const box = h('div', { class: 'tbl-scroll sv-rtable', id });
@@ -12548,18 +12741,24 @@ PM.surveyPdf = (function () {
       input.addEventListener('change', async () => {
         const files = Array.from(input.files || []);
         input.value = '';
+        // keep the page where it is (some browsers jump to the hidden file input when the picker closes)
+        const sc = document.scrollingElement || document.documentElement, y0 = sc.scrollTop;
+        input.blur();
+        requestAnimationFrame(() => { if (Math.abs(sc.scrollTop - y0) > 40) sc.scrollTop = y0; });
         for (const file of files) {
           try {
             const blob = await PM.files.compress(file);
             const rel = 'photos/' + rec.id + '-' + f.key.replace(/[^a-z0-9_]/gi, '') + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) + '.jpg';
             await PM.files.save(S.photoPath(rec, rel), blob);
+            const y1 = sc.scrollTop;
             set(f.key, (v[f.key] || []).concat(rel), true);
             draw();
+            if (Math.abs(sc.scrollTop - y1) > 40) sc.scrollTop = y1;
           } catch (e) { console.error(e); PM.ui.toast('Could not add the photo: ' + e.message, 'error'); }
         }
       });
       draw();
-      return h('div', null, grid, input);
+      return h('div', { class: 'sv-photo-wrap' }, grid, input);
     }
 
     function viewPhoto(f, rel, redraw) {
@@ -12603,7 +12802,7 @@ PM.formsEditor = (function () {
     ['pipesize', 'Pipe size (DN / ANSI)'], ['pumptest', 'Pump test table'], ['table', 'Table'], ['estimate', 'Days × men'], ['position', 'Position on drawing'], ['photos', 'Photos'],
     ['multi', 'Multiple choice (tick several)'], ['calc', 'Calculation'], ['layout', 'Layout drawing (top view)'], ['plan', 'Site plan (rooms, route, objects)'],
     ['config', 'Configurator design (linked price)'], ['rtable', 'Overview table of repeated sections'], ['grid', 'Table with rows you add (e.g. people)'],
-    ['planning', 'Project planning (chart)'], ['planline', 'Link to a planning line'], ['info', 'Fixed text']
+    ['planning', 'Project planning (chart)'], ['planline', 'Link to a planning line'], ['info', 'Fixed text'], ['image', 'Illustration (picture)']
   ];
   const HELP = [
     ['All types', '+optional (not counted in progress) · show=key=Value (only shown when that answer is given) · show=key~text (answer contains text) · +nolabel'],
@@ -12624,6 +12823,7 @@ PM.formsEditor = (function () {
     ['Overview table', 'cols=pos_title, pos_qty, pos_price, pos_total (keys of questions in a repeated section) · total=total — one row per repeated section, e.g. the price overview of a quote'],
     ['Table with rows you add', 'cols=Naam, Rol, Telefoon, E-mail — add and remove rows in the form; the PDF shows the filled-in rows'],
     ['Planning / planning line', 'Planning: the chart of the project planning (view options per form). Planning line: who=<key> fills in that question with the line’s “Who” (still editable)'],
+    ['Illustration', 'src=<name> of a ```svg <name> block at the end of the form file, or src=img/file.png (in settings/forms/img/); with when= you show the drawing that fits the answers'],
     ['Text', 'suggest=<key>: suggestions from the answers of that question (e.g. the party names)'],
     ['Sections', 'Repeat a section (at most 30 times) by choosing a number question under “Repeat per”. Use {n} in the title for the number. defaults=A, B, C gives copy 1, 2, 3 its own starting answer; prefill only fills in copy 1.']
   ];
@@ -12687,7 +12887,7 @@ PM.formsEditor = (function () {
   }
 
   function clone(t) {
-    return { id: t.id, name: t.name, short: t.short, lang: t.lang || 'en', description: t.description || '', signatures: (t.signatures || []).slice(), diagram: Object.assign({}, t.diagram), intro: t.intro || '', retired: !!t.retired, report: !!t.report, hideNA: !!t.hideNA, header: (t.header || []).slice(), footer: t.footer || '',
+    return { id: t.id, name: t.name, short: t.short, lang: t.lang || 'en', description: t.description || '', signatures: (t.signatures || []).slice(), images: Object.assign({}, t.images || {}), diagram: Object.assign({}, t.diagram), intro: t.intro || '', retired: !!t.retired, report: !!t.report, hideNA: !!t.hideNA, header: (t.header || []).slice(), footer: t.footer || '',
       sections: t.sections.map(s => ({ id: s.id, title: s.title, note: s.note || '', repeat: s.repeat || '', diagram: !!s.diagram, nopdf: !!s.nopdf, when: s.when || '',
         fields: s.fields.map(f => ({ key: f.key, label: f.label, type: f.type, opt: f.opt != null ? f.opt : '', unit: f.unit || '', hint: f.hint || '' })) })) };
   }
